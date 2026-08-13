@@ -4,21 +4,104 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>汐月图床</title>
   <meta name="keywords" content="汐月图床" />
-  <meta name="description" content="汐月图床" />
+  <meta name="description" content="汐月图床 — 轻量、安全的图片托管" />
   <meta property="og:description" content="汐月图床" />
   <meta property="og:site_name" content="汐月图床" />
   <meta property="og:title" content="汐月图床" />
   <meta property="og:url" content="https://wp-cdn.4ce.cn" />
   <meta itemprop="image" content="/favicon.ico" />
   <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/assets/styles.css" />
 </head>
 
 <body>
-  <div id="app"></div>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/">汐月图床</a>
+      <div class="header-actions">
+        <button id="themeToggle" aria-label="切换主题">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>快速上传 · 安全托管</h1>
+      <p class="muted">拖拽图片或点击下方按钮上传，部署到 Cloudflare 静态加速。</p>
+    </section>
+
+    <section class="upload-card" id="uploadCard">
+      <form id="uploadForm" action="/upload" method="post" enctype="multipart/form-data">
+        <div class="dropzone" id="dropzone">
+          <input id="fileInput" type="file" name="file" accept="image/*" />
+          <div class="dropzone-content">
+            <p>拖拽图片到这里，或 <strong>点击</strong> 选择文件</p>
+            <small class="muted">支持 PNG / JPG / GIF，单文件大小以后端限制为准</small>
+          </div>
+        </div>
+        <div class="upload-actions">
+          <button type="submit" class="btn primary">上传</button>
+          <button type="button" id="clearBtn" class="btn">清除</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="gallery">
+      <h2>最近上传</h2>
+      <div id="galleryGrid" class="grid">
+        <div class="thumb empty">暂无图片</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>© 汐月图床</span>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('fileInput');
+      const uploadForm = document.getElementById('uploadForm');
+      const themeToggle = document.getElementById('themeToggle');
+      const clearBtn = document.getElementById('clearBtn');
+
+      ['dragenter','dragover'].forEach(e => dropzone.addEventListener(e, ev => {
+        ev.preventDefault(); dropzone.classList.add('dragover');
+      }));
+      ['dragleave','drop'].forEach(e => dropzone.addEventListener(e, ev => {
+        ev.preventDefault(); dropzone.classList.remove('dragover');
+      }));
+      dropzone.addEventListener('drop', ev => {
+        const f = ev.dataTransfer.files && ev.dataTransfer.files[0];
+        if (f) fileInput.files = ev.dataTransfer.files;
+      });
+
+      themeToggle.addEventListener('click', () => {
+        const dark = document.documentElement.classList.toggle('dark');
+        themeToggle.textContent = dark ? '☀️' : '🌙';
+        localStorage.setItem('theme-dark', dark ? '1' : '');
+      });
+      if (localStorage.getItem('theme-dark')) document.documentElement.classList.add('dark');
+
+      clearBtn.addEventListener('click', () => {
+        fileInput.value = '';
+      });
+
+      uploadForm.addEventListener('submit', (ev) => {
+        if (!fileInput.files.length) {
+          ev.preventDefault();
+          alert('请选择一个文件后再上传');
+        }
+      });
+    })();
+  </script>
+
   <script type="module" src="/src/main.ts"></script>
 </body>
-
 </html>
